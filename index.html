@@ -1,0 +1,36 @@
+import http.server
+import socketserver
+import os
+
+# ساخت فایل خالی ۱۰۰ مگابایتی
+if not os.path.exists("test.bin"):
+    with open("test.bin", "wb") as f:
+        f.seek(100 * 1024 * 1024 - 1)
+        f.write(b"\0")
+
+HTML = """<!DOCTYPE html>
+<html lang="fa">
+<head><meta charset="UTF-8"><title>دانلود</title></head>
+<body style="text-align:center;margin-top:100px;font-family:Tahoma;background:#111;color:#eee">
+  <h1>فایل آماده دانلود است</h1>
+  <a href="/test.bin" download
+     style="display:inline-block;padding:15px 40px;background:#28a745;color:#fff;text-decoration:none;border-radius:8px;font-size:20px">
+     دانلود فایل
+  </a>
+</body>
+</html>"""
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(HTML.encode("utf-8"))
+        else:
+            super().do_GET()
+
+PORT = 8000
+with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    print(f"سرور روی http://localhost:{PORT} اجرا شد")
+    httpd.serve_forever()
